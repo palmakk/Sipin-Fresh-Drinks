@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sipin - Fresh Drinks</title>
+    <link rel="icon" type="image/x-icon" href="assets/img/logo sipin removed.png">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+
+    <!-- Using Tailwind CSS via CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Using Lucide Icons via CDN -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Tailwind Configuration -->
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = {
+                theme: {
+                    extend: {
+                        fontFamily: {
+                            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                        },
+                        animation: {
+                            blob: "blob 7s infinite",
+                        },
+                        keyframes: {
+                            blob: {
+                                "0%": { transform: "translate(0px, 0px) scale(1)" },
+                                "33%": { transform: "translate(30px, -50px) scale(1.1)" },
+                                "66%": { transform: "translate(-20px, 20px) scale(0.9)" },
+                                "100%": { transform: "translate(0px, 0px) scale(1)" },
+                            },
+                        },
+                        screens: {
+                            'xs': '475px', // Custom breakpoint for small mobiles
+                        },
+                    },
+                },
+            }
+        } else {
+            console.warn("Tailwind CSS failed to load.");
+        }
+    </script>
+
+    <style>
+        /* Custom CSS */
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        .blob-anim {
+            animation: blob 7s infinite;
+        }
+        .animation-delay-2000 {
+            animation-delay: 2s;
+        }
+
+        /* --- SCROLL ANIMATION (REVEAL) --- */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.5, 0, 0, 1);
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- Modal Transition --- */
+        .modal-enter { opacity: 0; transform: scale(0.95); }
+        .modal-enter-active { opacity: 1; transform: scale(1); transition: opacity 300ms, transform 300ms; }
+        .modal-exit { opacity: 1; transform: scale(1); }
+        .modal-exit-active { opacity: 0; transform: scale(0.95); transition: opacity 300ms, transform 300ms; }
+        
+        /* Custom Scrollbar Modal */
+        #modal-content::-webkit-scrollbar { width: 6px; }
+        #modal-content::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        #modal-content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+        /* --- RESPONSIVE MEDIA QUERIES --- */
+        @media (max-width: 768px) {
+            .reveal {
+                transform: translateY(20px);
+                transition: all 0.6s ease-out;
+            }
+            #funnel .absolute, #stats .absolute {
+                opacity: 0.05 !important;
+            }
+        }
+        
+        @media (min-width: 769px) {
+            .reveal {
+                transform: translateY(50px);
+            }
+        }
+    </style>
+</head>
+<body class="font-sans text-gray-800 antialiased bg-gray-50 overflow-x-hidden">
+
+    <!-- ---------------- HEADER / NAVIGATION ---------------- -->
+    <nav id="navbar" class="fixed w-full z-50 transition-all duration-300 bg-transparent py-4 md:py-5">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 flex justify-between items-center">
+            
+            <!-- 1. Logo & Brand -->
+            <a href="#" class="flex items-center gap-2 flex-shrink-0 z-50 relative">
+                <!-- Logo Image -->
+                <img src="assets/img/logo sipin.png" alt="Logo Sipin" class="w-10 h-10 md:w-12 md:h-12 object-contain rounded-full rotate-3 hover:rotate-0 transition duration-300 shadow-sm">
+                <span id="brand-text" class="text-xl md:text-2xl font-black tracking-tighter text-orange-600 transition-colors duration-300">SIPIN<span class="text-green-500">.</span></span>
+            </a>
+
+            <!-- 2. Desktop Links -->
+            <div class="hidden lg:flex items-center space-x-8">
+                <a href="#about" class="text-gray-600 hover:text-orange-500 font-medium transition text-base">Why Us?</a>
+                <a href="#funnel" class="text-gray-600 hover:text-orange-500 font-medium transition text-base">Journey</a>
+                <a href="#menu" class="text-gray-600 hover:text-orange-500 font-medium transition text-base">Menu</a>
+                <a href="#team" class="text-gray-600 hover:text-orange-500 font-medium transition text-base">Team</a>
+                <a href="#gallery" class="text-gray-600 hover:text-orange-500 font-medium transition text-base">Gallery</a>
+            </div>
+
+            <!-- 3. Desktop Button -->
+            <div class="hidden lg:flex items-center">
+                <a href="#order" class="bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-full font-bold shadow-lg transform hover:-translate-y-1 transition flex items-center gap-2 text-base">
+                    Order Now <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <!-- Mobile Menu Button -->
+            <button id="mobile-menu-btn" class="lg:hidden text-gray-700 focus:outline-none z-50 relative p-2 rounded-md hover:bg-gray-100 transition">
+                <i data-lucide="menu" class="w-7 h-7 transition-transform duration-300" id="menu-icon"></i>
+            </button>
+        </div>
+
+        <!-- Mobile Menu Dropdown -->
+        <div id="mobile-menu" class="fixed inset-0 bg-white/95 backdrop-blur-xl z-40 transform translate-x-full transition-transform duration-300 ease-in-out lg:hidden flex flex-col justify-center items-center">
+            <div class="flex flex-col space-y-8 text-center p-6">
+                <a href="#about" class="text-2xl font-bold text-gray-800 mobile-link hover:text-orange-500 transition">Why Us?</a>
+                <a href="#funnel" class="text-2xl font-bold text-gray-800 mobile-link hover:text-orange-500 transition">Journey</a>
+                <a href="#menu" class="text-2xl font-bold text-gray-800 mobile-link hover:text-orange-500 transition">Menu</a>
+                <a href="#team" class="text-2xl font-bold text-gray-800 mobile-link hover:text-orange-500 transition">Team</a>
+                <a href="#gallery" class="text-2xl font-bold text-gray-800 mobile-link hover:text-orange-500 transition">Gallery</a>
+                <a href="#order" class="text-2xl font-black text-orange-600 mobile-link mt-4 inline-flex items-center justify-center gap-2">
+                    Order Now <i data-lucide="arrow-right" class="w-6 h-6"></i>
+                </a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ---------------- HERO SECTION (TOFU) ---------------- -->
+    <section class="relative pt-32 pb-16 md:pt-40 md:pb-32 overflow-hidden bg-gradient-to-br from-orange-50 to-yellow-50">
+        <!-- Background Blobs -->
+        <div class="absolute top-20 right-0 w-48 h-48 md:w-80 md:h-80 bg-yellow-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 blob-anim"></div>
+        <div class="absolute top-40 left-0 w-56 h-56 md:w-96 md:h-96 bg-orange-300 rounded-full mix-blend-multiply filter blur-3xl opacity-30 blob-anim animation-delay-2000"></div>
+        
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+            <div class="flex flex-col-reverse lg:flex-row items-center reveal active gap-10 lg:gap-0"> 
+                <!-- Text Content -->
+                <div class="lg:w-1/2 text-center lg:text-left mt-4 lg:mt-0">
+                    <span class="inline-block bg-green-100 text-green-700 px-3 py-1 md:px-4 md:py-1 rounded-full text-xs md:text-sm font-bold mb-4 md:mb-6 uppercase tracking-wider">
+                        Fresh • Fun • Healthy
+                    </span>
+                    <h1 class="text-4xl sm:text-5xl lg:text-7xl font-black text-gray-900 leading-tight mb-4 md:mb-6">
+                        Refresh Your Day with <span class="text-orange-500 inline-block transform -rotate-2">Sipin!</span>
+                    </h1>
+                    <p class="text-lg md:text-xl text-gray-600 mb-8 max-w-lg mx-auto lg:mx-0 leading-relaxed">
+                        Trendy drinks with <span class="font-bold text-orange-600">100% Real Fruit</span>. 
+                        Instant mood booster for studying or hanging out.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center lg:justify-start w-full sm:w-auto px-4 sm:px-0">
+                        <a href="#menu" class="bg-orange-500 hover:bg-orange-600 text-white text-lg font-bold py-3.5 px-8 rounded-full shadow-xl transition transform hover:scale-105 w-full sm:w-auto text-center">
+                            View Menu
+                        </a>
+                        <a href="#about" class="bg-white hover:bg-gray-50 text-gray-800 text-lg font-bold py-3.5 px-8 rounded-full shadow-md border border-gray-200 transition w-full sm:w-auto text-center">
+                            Why Sipin?
+                        </a>
+                    </div>
+                </div>
+                
+                <!-- Image Content -->
+                <div class="lg:w-1/2 relative w-full px-4 lg:px-0 flex justify-center">
+                    <div class="relative w-full max-w-xs sm:max-w-md lg:max-w-lg aspect-square">
+                        <!-- Hero Image Mockup -->
+                        <div class="absolute inset-0 bg-orange-200 rounded-full transform rotate-6 opacity-50 blur-sm"></div>
+                        <div class="absolute inset-0 bg-yellow-200 rounded-full transform -rotate-6 opacity-50 blur-sm"></div>
+                        <img 
+                        src="assets/img/ocean breeze.png" 
+                        alt="assets/img/ocean breeze.png" 
+                        class="relative z-10 w-full h-full object-cover rounded-3xl shadow-2xl transform hover:scale-105 transition duration-500"
+                        />
+                        
+                        <!-- Floating Elements -->
+                        <div class="absolute -bottom-4 -right-2 md:bottom-4 md:-right-4 bg-white p-3 md:p-4 rounded-xl shadow-lg z-20 animate-bounce">
+                            <div class="flex items-center gap-2">
+                                <i data-lucide="star" class="text-yellow-400 fill-current w-5 h-5 md:w-6 md:h-6"></i>
+                                <span class="font-bold text-gray-800 text-sm md:text-base">4.9/5 Rating</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- USP / ABOUT (MOFU) ---------------- -->
+    <section id="about" class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center mb-12 md:mb-16">
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mb-4">Why Choose <span class="text-orange-500">Sipin?</span></h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-sm md:text-lg">
+                    Not just an ordinary drink, we care about what goes into your body.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-8 lg:gap-12">
+                <!-- USP 1 -->
+                <div class="bg-orange-50 p-6 md:p-8 rounded-3xl border border-orange-100 hover:shadow-xl transition text-center group">
+                    <div class="w-14 h-14 md:w-16 md:h-16 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition">
+                        <i data-lucide="shopping-bag" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold mb-2">100% Real Fruit</h3>
+                    <p class="text-gray-600 text-sm md:text-base leading-relaxed">No artificial extracts or flavors. Pure fresh fruit picked directly.</p>
+                </div>
+
+                <!-- USP 2 -->
+                <div class="bg-green-50 p-6 md:p-8 rounded-3xl border border-green-100 hover:shadow-xl transition text-center group">
+                    <div class="w-14 h-14 md:w-16 md:h-16 bg-green-100 text-green-600 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition">
+                        <i data-lucide="star" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold mb-2">No Bad Sweeteners</h3>
+                    <p class="text-gray-600 text-sm md:text-base leading-relaxed">Just the right sweetness! We use natural sugar or honey. Guilt-free.</p>
+                </div>
+
+                <!-- USP 3 -->
+                <div class="bg-yellow-50 p-6 md:p-8 rounded-3xl border border-yellow-100 hover:shadow-xl transition text-center group">
+                    <div class="w-14 h-14 md:w-16 md:h-16 bg-yellow-100 text-yellow-600 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 group-hover:scale-110 transition">
+                        <i data-lucide="shopping-bag" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold mb-2">Student-Friendly Price</h3>
+                    <p class="text-gray-600 text-sm md:text-base leading-relaxed">Premium taste, affordable price. Perfect for saving money but staying refreshed.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- MARKETING FUNNEL (Journey) ---------------- -->
+    <section id="funnel" class="py-16 md:py-24 bg-orange-50 relative overflow-hidden">
+        <!-- Decoration -->
+        <div class="absolute top-0 left-0 w-full h-full bg-[url('https://www.transparenttextures.com/patterns/cubes.png')] opacity-10"></div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal relative z-10">
+            <div class="text-center mb-12 md:mb-16">
+                <span class="text-orange-500 font-bold uppercase tracking-wider text-xs md:text-sm">Customer Journey</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mt-2">How to <span class="text-orange-500">Fall in Love?</span></h2>
+                <p class="text-gray-600 max-w-2xl mx-auto mt-4 text-sm md:text-lg">
+                    From the eyes to the heart, then straight to the shopping cart. Here's how to get to know Sipin!
+                </p>
+            </div>
+
+            <!-- Funnel Cards -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 relative mb-16 md:mb-20">
+                <!-- Connector Line (Desktop Only) -->
+                <div class="hidden lg:block absolute top-1/2 left-0 w-full h-1 bg-orange-200 -z-10 transform -translate-y-1/2 border-dashed border-t-2 border-orange-300"></div>
+
+                <!-- Step 1: TOFU -->
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border-2 border-transparent hover:border-orange-300 transition duration-300 transform hover:-translate-y-2 relative group h-full">
+                    <div class="w-14 h-14 md:w-16 md:h-16 bg-blue-100 text-blue-500 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 text-xl md:text-2xl font-bold border-4 border-white shadow-sm z-10 relative">
+                        <i data-lucide="eye" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </div>
+                    <span class="absolute top-4 right-4 bg-blue-100 text-blue-600 text-[10px] md:text-xs font-bold px-2 py-1 rounded-lg uppercase">TOFU</span>
+                    <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-4 text-center">First Glance: “What is SIPIN?”</h3>
+                    <div class="text-gray-500 text-center text-sm leading-relaxed space-y-3">
+                        <p>Everything starts with a scroll. You come across SIPIN while browsing Instagram or TikTok.</p>
+                        <p>Bright colors, fresh fruits, and refreshing visuals instantly stand out on your screen.</p>
+                        <p>You see juicy strawberries, sliced lemons, ice cubes clinking in a glass — and suddenly, your thirst kicks in. At this stage, SIPIN introduces itself as more than just a drink.</p>
+                        <p>It feels fun, fresh, and approachable.</p>
+                        <p>Without realizing it, you start associating SIPIN with freshness, good vibes, and a healthier lifestyle. You may not be ready to buy yet — but one thing is clear: SIPIN has caught your attention.</p>
+                    </div>
+                </div>
+
+                <!-- Step 2: MOFU -->
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border-2 border-transparent hover:border-orange-300 transition duration-300 transform hover:-translate-y-2 relative group h-full">
+                    <div class="w-14 h-14 md:w-16 md:h-16 bg-pink-100 text-pink-500 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 text-xl md:text-2xl font-bold border-4 border-white shadow-sm z-10 relative">
+                        <i data-lucide="heart" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </div>
+                    <span class="absolute top-4 right-4 bg-pink-100 text-pink-600 text-[10px] md:text-xs font-bold px-2 py-1 rounded-lg uppercase">MOFU</span>
+                    <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-4 text-center">Getting Closer: “Okay, I’m Interested”</h3>
+                    <div class="text-gray-500 text-center text-sm leading-relaxed space-y-3">
+                        <p>Curiosity turns into genuine interest. You start looking for more information about SIPIN.</p>
+                        <p>You explore the menu, check the ingredients, and learn how each drink is prepared with care.</p>
+                        <p>Behind-the-scenes content shows real processes, real fruits, and real people behind the brand. At this stage, SIPIN builds trust.</p>
+                        <p>You see honest reviews, fun facts about fresh beverages, and educational content that explains why fresh ingredients matter.</p>
+                        <p>The brand feels transparent, friendly, and relatable — not just selling, but sharing. Slowly, SIPIN becomes a brand you feel comfortable with. A brand you can trust.</p>
+                    </div>
+                </div>
+
+                <!-- Step 3: BOFU -->
+                <div class="bg-white p-6 md:p-8 rounded-3xl shadow-lg border-2 border-transparent hover:border-orange-300 transition duration-300 transform hover:-translate-y-2 relative group h-full">
+                    <div class="w-14 h-14 md:w-16 md:h-16 bg-green-100 text-green-500 rounded-full flex items-center justify-center mx-auto mb-4 md:mb-6 text-xl md:text-2xl font-bold border-4 border-white shadow-sm z-10 relative">
+                        <i data-lucide="shopping-cart" class="w-6 h-6 md:w-8 md:h-8"></i>
+                    </div>
+                    <span class="absolute top-4 right-4 bg-green-100 text-green-600 text-[10px] md:text-xs font-bold px-2 py-1 rounded-lg uppercase">BOFU</span>
+                    <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-4 text-center">Take a Sip: “I’m Ready to Order”</h3>
+                    <div class="text-gray-500 text-center text-sm leading-relaxed space-y-3">
+                        <p>Now comes the moment of decision. You already trust SIPIN — all you need is a smooth and easy way to order.</p>
+                        <p>With clear product options, simple ordering steps, and friendly customer support, everything feels effortless. Whether through WhatsApp, Instagram, or marketplace platforms, SIPIN makes sure ordering is quick and convenient.</p>
+                        <p>Special promotions and limited offers make the decision even easier.</p>
+                        <p>And just like that, your first SIPIN drink is on its way — freshly made and ready to be enjoyed. This is where curiosity turns into action, and first-time buyers turn into repeat customers.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Closing Statement -->
+            <div class="text-center mt-12 md:mt-16">
+                <p class="text-lg md:text-2xl font-bold text-gray-900 italic leading-relaxed">
+                    "<span class="text-orange-600">SIPIN</span> is not just a drink — it’s a refreshing habit you’ll want to come back to."
+                </p>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ---------------- MENU SHOWCASE (MOFU) ---------------- -->
+    <section id="menu" class="py-16 md:py-24 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col md:flex-row justify-between items-end mb-8 md:mb-12">
+                <div class="w-full md:w-auto text-center md:text-left">
+                    <span class="text-orange-500 font-bold uppercase tracking-wider text-xs md:text-sm">Our Favorites</span>
+                    <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mt-2">Signature Menu</h2>
+                </div>
+                <a href="#order" class="hidden md:inline-flex items-center gap-2 text-orange-600 font-bold hover:underline mt-4 md:mt-0 text-base">
+                    View Full Menu <i data-lucide="arrow-right" class="w-4 h-4"></i>
+                </a>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6 md:gap-8">
+                <!-- Item 1 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2 group">
+                    <div class="relative h-56 md:h-64 overflow-hidden">
+                        <img src="assets/img/mango tango.png" alt="Mango Tango" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full font-bold text-orange-600 text-sm shadow-sm">18k</div>
+                    </div>
+                    <div class="p-5 md:p-6">
+                        <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-1">Mango Tango</h3>
+                        <p class="text-gray-500 text-xs md:text-sm mb-4">Sweet Fragrant Mango + Yakult</p>
+                        <button class="btn-order w-full bg-orange-100 text-orange-700 font-bold py-2 rounded-lg hover:bg-orange-500 hover:text-white transition" data-item="Mango Tango">Order</button>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2 group">
+                    <div class="relative h-56 md:h-64 overflow-hidden">
+                        <img src="assets/img/ocean breeze.png" alt="Berry Blast" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full font-bold text-orange-600 text-sm shadow-sm">22k</div>
+                    </div>
+                    <div class="p-5 md:p-6">
+                        <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-1">Ocean Breeze</h3>
+                        <p class="text-gray-500 text-xs md:text-sm mb-4">Strawberry, Blueberry,raspbery & Soda</p>
+                        <button class="btn-order w-full bg-orange-100 text-orange-700 font-bold py-2 rounded-lg hover:bg-orange-500 hover:text-white transition" data-item="Berry Blast">Order</button>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2 group">
+                    <div class="relative h-56 md:h-64 overflow-hidden">
+                        <img src="assets/img/citrus splash.png" alt="Citrus Splash" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full font-bold text-orange-600 text-sm shadow-sm">15k</div>
+                    </div>
+                    <div class="p-5 md:p-6">
+                        <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-1">Citrus Splash</h3>
+                        <p class="text-gray-500 text-xs md:text-sm mb-4">Lemon, Lime & Mint</p>
+                        <button class="btn-order w-full bg-orange-100 text-orange-700 font-bold py-2 rounded-lg hover:bg-orange-500 hover:text-white transition" data-item="Citrus Splash">Order</button>
+                    </div>
+                </div>
+
+                <!-- Item 4 -->
+                <div class="bg-white rounded-2xl overflow-hidden shadow-lg hover:shadow-2xl transition transform hover:-translate-y-2 group">
+                    <div class="relative h-56 md:h-64 overflow-hidden">
+                        <img src="assets/img/passion delight.png" alt="Dragon Punch" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
+                        <div class="absolute top-4 right-4 bg-white/90 backdrop-blur-sm px-3 py-1 rounded-full font-bold text-orange-600 text-sm shadow-sm">20k</div>
+                    </div>
+                    <div class="p-5 md:p-6">
+                        <h3 class="text-lg md:text-xl font-bold text-gray-900 mb-1">Passion Delight</h3>
+                        <p class="text-gray-500 text-xs md:text-sm mb-4">Red Dragon Fruit, strawberry,raspberry</p>
+                        <button class="btn-order w-full bg-orange-100 text-orange-700 font-bold py-2 rounded-lg hover:bg-orange-500 hover:text-white transition" data-item="Dragon Punch">Order</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Mobile View All Menu Button -->
+            <div class="mt-8 text-center md:hidden">
+                <a href="#order" class="inline-flex items-center gap-2 text-orange-600 font-bold hover:underline text-lg">
+                    View Full Menu <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- MEET OUR TEAM ---------------- -->
+    <section id="team" class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="text-center mb-12 md:mb-16">
+                <span class="text-orange-500 font-bold uppercase tracking-wider text-xs md:text-sm">The People Behind Sipin</span>
+                <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mt-2 mb-4">Meet Our <span class="text-orange-500">Team!</span></h2>
+                <p class="text-gray-600 max-w-2xl mx-auto text-sm md:text-lg">
+                    Behind every fresh cup of Sipin, there's a creative team ready to color your day.
+                </p>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-12">
+                <!-- Team Member 1 -->
+                <div class="text-center group">
+                    <div class="relative w-40 h-40 md:w-56 md:h-56 mx-auto mb-6">
+                        <div class="absolute inset-0 bg-orange-200 rounded-full transform rotate-6 group-hover:rotate-12 transition duration-300"></div>
+                        <div class="absolute inset-0 bg-yellow-200 rounded-full transform -rotate-6 group-hover:-rotate-12 transition duration-300"></div>
+                        <img src="assets/img/daniel.jpeg" alt="Daniel Muhammad" class="relative z-10 w-full h-full object-cover rounded-full border-4 border-white shadow-xl group-hover:scale-105 transition duration-300">
+                    </div>
+                    <h3 class="text-lg md:text-2xl font-bold text-gray-900">Daniel Muhammad</h3>
+                    <p class="text-orange-500 font-bold text-xs md:text-sm mb-3 uppercase tracking-wide">Founder & CEO</p>
+                    <p class="text-gray-500 text-sm md:text-base px-4 leading-relaxed">
+                        The brain behind Sipin's secret recipes. Very picky about fresh fruit. Loves hanging out to find new menu inspiration.
+                    </p>
+                </div>
+
+                <!-- Team Member 2 -->
+                <div class="text-center group">
+                    <div class="relative w-40 h-40 md:w-56 md:h-56 mx-auto mb-6">
+                        <div class="absolute inset-0 bg-green-200 rounded-full transform rotate-6 group-hover:rotate-12 transition duration-300"></div>
+                        <div class="absolute inset-0 bg-teal-200 rounded-full transform -rotate-6 group-hover:-rotate-12 transition duration-300"></div>
+                        <img src="assets/img/naufal.jpg" alt="M Naufal Makariem" class="relative z-10 w-full h-full object-cover rounded-full border-4 border-white shadow-xl group-hover:scale-105 transition duration-300">
+                    </div>
+                    <h3 class="text-lg md:text-2xl font-bold text-gray-900">M Naufal Makariem</h3>
+                    <p class="text-green-600 font-bold text-xs md:text-sm mb-3 uppercase tracking-wide">Marketing & Design</p>
+                    <p class="text-gray-500 text-sm md:text-base px-4 leading-relaxed">
+                        The one who makes Sipin's content aesthetic. His ideas are always fresh and out of the box, wild as ocean waves.
+                    </p>
+                </div>
+
+                <!-- Team Member 3 -->
+                <div class="text-center group">
+                    <div class="relative w-40 h-40 md:w-56 md:h-56 mx-auto mb-6">
+                        <div class="absolute inset-0 bg-purple-200 rounded-full transform rotate-6 group-hover:rotate-12 transition duration-300"></div>
+                        <div class="absolute inset-0 bg-pink-200 rounded-full transform -rotate-6 group-hover:-rotate-12 transition duration-300"></div>
+                        <img src="assets/img/rishad.jpeg" alt="M Rishad Aly" class="relative z-10 w-full h-full object-cover rounded-full border-4 border-white shadow-xl group-hover:scale-105 transition duration-300">
+                    </div>
+                    <h3 class="text-lg md:text-2xl font-bold text-gray-900">M Rishad Aly</h3>
+                    <p class="text-purple-500 font-bold text-xs md:text-sm mb-3 uppercase tracking-wide">Head of Production</p>
+                    <p class="text-gray-500 text-sm md:text-base px-4 leading-relaxed">
+                        Master of flavor mixing. Measurements are never off, even by 1ml. The fastest hands when orders pile up.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- MARKETING GALLERY (PORTFOLIO) ---------------- -->
+    <section id="gallery" class="py-16 md:py-24 bg-gray-900 text-white relative overflow-hidden">
+        <!-- Decorative Elements -->
+        <div class="absolute top-0 right-0 w-64 h-64 md:w-96 md:h-96 bg-purple-600 rounded-full mix-blend-screen filter blur-3xl opacity-20"></div>
+        <div class="absolute bottom-0 left-0 w-64 h-64 md:w-96 md:h-96 bg-blue-600 rounded-full mix-blend-screen filter blur-3xl opacity-20"></div>
+
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10 reveal">
+            <div class="text-center mb-12 md:mb-16">
+                <h2 class="text-3xl md:text-5xl font-black mt-4 mb-4">Marketing Gallery</h2>
+                <p class="text-gray-400 max-w-2xl mx-auto text-sm md:text-lg">
+                    Showcase of creative works built for Sipin branding. From visual designs to video campaigns.
+                </p>
+            </div>
+
+            <!-- Grid Gallery -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                
+                <!-- Item 1 (Span 2) -->
+                <div class="relative group rounded-xl overflow-hidden cursor-pointer border border-gray-800 sm:col-span-2 h-[250px] md:h-[350px]">
+                    <img src="assets/img/botol.png" alt="Summer Vibes" class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-90"></div>
+                    <div class="absolute bottom-0 left-0 p-6 translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <span class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-1 block">Packaging Design</span>
+                        <h3 class="text-lg md:text-2xl font-bold text-white">Bottle Design</h3>
+                    </div>
+                </div>
+
+                <!-- Item 2 -->
+                <div class="relative group rounded-xl overflow-hidden cursor-pointer border border-gray-800 h-[250px] md:h-[350px]">
+                    <img src="assets/img/can.png" alt="Eco Cup" class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-90"></div>
+                    <div class="absolute bottom-0 left-0 p-6 translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <span class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-1 block">Packaging Design</span>
+                        <h3 class="text-lg md:text-2xl font-bold text-white">Eco Can Design </h3>
+                    </div>
+                </div>
+
+                <!-- Item 3 -->
+                <div class="relative group rounded-xl overflow-hidden cursor-pointer border border-gray-800 h-[250px] md:h-[350px]">
+                    <img src="assets/img/ig feed.jpg" alt="IG Feed" class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-90"></div>
+                    <div class="absolute bottom-0 left-0 p-6 translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <span class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-1 block">Instagram Feed</span>
+                        <h3 class="text-lg md:text-2xl font-bold text-white">Grid Layout Aesthetic</h3>
+                    </div>
+                </div>
+
+                <!-- Item 4 (Span 2 & Video) -->
+                <div class="relative group rounded-xl overflow-hidden border border-gray-800 sm:col-span-2 h-[250px] md:h-[350px]">
+    <video 
+        class="w-full h-full object-cover"
+        controls
+        poster="assets/img/TVC.png"
+    >
+        <source 
+            src="https://res.cloudinary.com/del5ks9dm/video/upload/v1766575160/vid_sipin_dbqqqh.mp4"
+            type="video/mp4"
+        >
+        Your browser does not support the video tag.
+    </video>
+</div>
+
+                 <!-- Item 5 -->
+                 <div class="relative group rounded-xl overflow-hidden cursor-pointer border border-gray-800 h-[250px] md:h-[350px]">
+                    <img src="assets/img/sticker pack.png" alt="Sticker" class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-90"></div>
+                    <div class="absolute bottom-0 left-0 p-6 translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <span class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-1 block">Merchandise</span>
+                        <h3 class="text-lg md:text-2xl font-bold text-white">Sticker Pack Sipin</h3>
+                    </div>
+                </div>
+
+                 <!-- Item 6 -->
+                 <div class="relative group rounded-xl overflow-hidden cursor-pointer border border-gray-800 h-[250px] md:h-[350px]">
+                    <img src="assets/img/booth bazaar.png" alt="Booth" class="w-full h-full object-cover transition duration-700 group-hover:scale-110 opacity-80 group-hover:opacity-100">
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-transparent to-transparent opacity-90"></div>
+                    <div class="absolute bottom-0 left-0 p-6 translate-y-2 group-hover:translate-y-0 transition duration-300">
+                        <span class="text-orange-400 text-xs font-bold uppercase tracking-wider mb-1 block">Event Booth</span>
+                        <h3 class="text-lg md:text-2xl font-bold text-white">Bazaar Kampus Design</h3>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- BOFU (CONVERSION) ---------------- -->
+    <section id="order" class="py-16 md:py-24 bg-white">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="bg-orange-600 rounded-3xl p-8 md:p-16 text-center text-white shadow-2xl relative overflow-hidden">
+                <!-- Background Pattern -->
+                <div class="absolute top-0 right-0 w-32 h-32 md:w-64 md:h-64 bg-white opacity-10 rounded-full transform translate-x-1/2 -translate-y-1/2"></div>
+                
+                <div class="relative z-10 max-w-3xl mx-auto">
+                    <div class="inline-flex items-center gap-2 bg-red-600 text-white px-3 py-1 md:px-4 md:py-1 rounded-full text-xs md:text-sm font-bold mb-4 md:mb-6 animate-pulse">
+                        <i data-lucide="clock" class="w-3 h-3 md:w-4 md:h-4"></i> Limited Offer: Promo Today!
+                    </div>
+                    
+                    <h2 class="text-3xl md:text-6xl font-black mb-4 md:mb-6 leading-tight">Thirsty? Don't Hold It Back!</h2>
+                    <p class="text-orange-100 text-base md:text-xl mb-8">
+                        Get <span class="font-bold text-yellow-300">20% OFF</span> for your first purchase via WhatsApp. 
+                        Or order via your favorite app.
+                    </p>
+
+                    <div class="flex flex-col sm:flex-row justify-center gap-4">
+                        <button class="bg-green-500 hover:bg-green-600 text-white font-bold py-4 px-8 rounded-xl shadow-lg transition flex items-center justify-center gap-2 text-lg w-full sm:w-auto">
+                           <i data-lucide="phone" class="w-5 h-5"></i> Order via WhatsApp
+                        </button>
+                        <button class="bg-white text-orange-600 font-bold py-4 px-8 rounded-xl shadow-lg hover:bg-gray-100 transition flex items-center justify-center gap-2 text-lg w-full sm:w-auto">
+                           <i data-lucide="shopping-bag" class="w-5 h-5"></i> Shopee and Tokopedia
+                        </button>
+                    </div>
+
+                    <div class="mt-8 md:mt-12 pt-6 md:pt-8 border-t border-orange-500/50 flex flex-col md:flex-row justify-center items-center gap-4 md:gap-8 text-xs md:text-sm text-orange-200">
+                         <div class="flex items-center gap-2">
+                           <i data-lucide="map-pin" class="w-4 h-4 md:w-5 md:h-5"></i>
+                           <span>Stand: Bazaar and Event (seasonal)
+						   </span>
+                         </div>
+                         <div class="hidden md:block w-1.5 h-1.5 bg-orange-300 rounded-full"></div>
+                         <div class="flex items-center gap-2">
+                           <i data-lucide="globe" class="w-4 h-4 md:w-5 md:h-5"></i>
+                           <span>Online</span>
+                         </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- KEEP IN TOUCH SECTION ---------------- -->
+    <section id="contact" class="py-16 md:py-24 bg-gray-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal text-center">
+            <h2 class="text-3xl md:text-4xl lg:text-5xl font-black text-gray-900 mb-6 md:mb-8">Keep In Touch With <span class="text-orange-500">Us!</span></h2>
+            <p class="text-gray-600 max-w-2xl mx-auto mb-10 md:mb-12 text-sm md:text-lg">
+                Don't miss out on the latest promos and special menus. Follow and contact us on your favorite platform!
+            </p>
+            
+            <div class="flex flex-wrap justify-center gap-6 md:gap-8">
+                <!-- Instagram -->
+                <a href="https://www.instagram.com/sipinfreshdrinks.id/" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-2">
+                    <div class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white border border-gray-200 rounded-2xl hover:bg-gradient-to-tr from-purple-500 to-pink-500 hover:border-transparent transition duration-300 shadow-md group-hover:shadow-lg transform group-hover:-translate-y-1">
+                        <i data-lucide="instagram" class="w-8 h-8 md:w-10 md:h-10 text-gray-700 group-hover:text-white transition"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-bold text-gray-600 group-hover:text-pink-600 transition">Instagram</span>
+                </a>
+
+                <!-- TikTok -->
+                <a href="https://www.tiktok.com/@sipinfreshdrinks.id?lang=id-ID" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-2">
+                    <div class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white border border-gray-200 rounded-2xl hover:bg-black hover:border-transparent transition duration-300 shadow-md group-hover:shadow-lg transform group-hover:-translate-y-1">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-gray-700 group-hover:text-white transition md:w-10 md:h-10">
+                            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/>
+                        </svg>
+                    </div>
+                    <span class="text-xs md:text-sm font-bold text-gray-600 group-hover:text-black transition">TikTok</span>
+                </a>
+
+                <!-- Mail -->
+                <a href="mailto:sipinfreshdrinks@gmail.com" class="group flex flex-col items-center gap-2">
+                    <div class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white border border-gray-200 rounded-2xl hover:bg-red-500 hover:border-transparent transition duration-300 shadow-md group-hover:shadow-lg transform group-hover:-translate-y-1">
+                        <i data-lucide="mail" class="w-8 h-8 md:w-10 md:h-10 text-gray-700 group-hover:text-white transition"></i>
+                    </div>
+                    <span class="text-xs md:text-sm font-bold text-gray-600 group-hover:text-red-500 transition">Email</span>
+                </a>
+
+                <!-- Shopee -->
+                <a href="https://shopee.co.id/search_user?keyword=sipinfreshdrinks.id" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-2">
+                    <div class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white border border-gray-200 rounded-2xl hover:bg-[#EE4D2D] hover:border-transparent transition duration-300 shadow-md group-hover:shadow-lg transform group-hover:-translate-y-1">
+                       <svg viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 md:w-10 md:h-10 text-gray-700 group-hover:text-white transition">
+                            <path d="M18.8 6.6c-1-.9-2.3-1.4-3.7-1.4h-.2C14.7 2.3 12.3.4 9.5.4c-3.1 0-5.6 2.5-5.6 5.6v.6H3c-.6 0-1 .4-1 1v12c0 2.2 1.8 4 4 4h12c2.2 0 4-1.8 4-4V7.6c0-.6-.4-1-1-1zm-10.8 7c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm7 0c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zM9.5 2.4c1.9 0 3.5 1.5 3.6 3.4H5.9c.1-1.9 1.7-3.4 3.6-3.4z"/>
+                       </svg>
+                    </div>
+                    <span class="text-xs md:text-sm font-bold text-gray-600 group-hover:text-[#EE4D2D] transition">Shopee</span>
+                </a>
+
+                <!-- Tokopedia -->
+                <a href="https://www.tokopedia.com/search?st=shop&q=sipinfreshdrinks" target="_blank" rel="noopener noreferrer" class="group flex flex-col items-center gap-2">
+                     <div class="flex items-center justify-center w-16 h-16 md:w-20 md:h-20 bg-white border border-gray-200 rounded-2xl hover:bg-[#00AA5B] hover:border-transparent transition duration-300 shadow-md group-hover:shadow-lg transform group-hover:-translate-y-1">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 md:w-10 md:h-10 text-gray-700 group-hover:text-white transition">
+                            <path d="M19 6h-2c0-2.8-2.2-5-5-5S7 3.2 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.7 0 3 1.3 3 3H9c0-1.7 1.3-3 3-3zm7 17H5V8h14v12zm-7-8c-1.7 0-3-1.3-3-3H9c0 1.7 1.3 3 3 3s3-1.3 3-3h-3c0 1.7-1.3 3-3 3z"/>
+                        </svg>
+                     </div>
+                     <span class="text-xs md:text-sm font-bold text-gray-600 group-hover:text-[#00AA5B] transition">Tokopedia</span>
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- ---------------- FOOTER ---------------- -->
+    <footer class="bg-gray-900 text-gray-400 py-12 md:py-16">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 reveal">
+            <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-6 md:gap-0">
+               <!-- Left: Logo & Email -->
+               <div class="flex flex-col items-center md:items-start text-center md:text-left">
+                 <!-- Logo SIPIN with Image -->
+                 <div class="flex items-center gap-2 mb-2">
+                    <img src="assets/img/logo sipin.png " alt="Logo Sipin" class="w-8 h-8 md:w-10 md:h-10 object-contain rounded-full shadow-sm">
+                    <div class="text-2xl font-black text-white">SIPIN.</div>
+                 </div>
+                 <a href="mailto:sipinfreshdrinks@gmail.com" class="flex items-center gap-2 text-gray-400 hover:text-white transition text-sm md:text-base">
+                    <i data-lucide="mail" class="w-4 h-4 md:w-5 md:h-5"></i>
+                    <span>sipinfreshdrinks@gmail.com</span>
+                 </a>
+               </div>
+
+               <!-- Right: Social Media -->
+               <div class="flex flex-col items-center md:items-end">
+                 <span class="text-gray-400 font-bold text-xs md:text-sm mb-3 tracking-wider">FOLLOW US</span>
+                 <div class="flex space-x-6">
+                    <a href="https://www.instagram.com/sipinfreshdrinks.id/" target="_blank" class="hover:text-white transition"><i data-lucide="instagram" class="w-6 h-6 md:w-7 md:h-7"></i></a>
+                    <a href="https://www.tiktok.com/@sipinfreshdrinks.id?lang=id-ID" target="_blank" class="hover:text-white transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6 md:w-7 md:h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>
+                    </a>
+                 </div>
+               </div>
+            </div>
+            <div class="border-t border-gray-800 pt-8 text-center md:text-left text-xs md:text-sm">
+                <p>&copy; 2024 Sipin Fresh Drinks.</p>
+                <p class="mt-2 text-gray-600">Made with ❤️ and fresh 🍊.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ---------------- ORDER MODAL ---------------- -->
+    <div id="order-modal" class="fixed inset-0 z-[100] flex items-center justify-center bg-black bg-opacity-60 hidden transition-opacity duration-300 ease-in-out opacity-0 p-4">
+        <div id="modal-content" class="bg-white rounded-3xl p-6 md:p-8 w-full max-w-md relative transform scale-95 transition-transform duration-300 ease-in-out max-h-[90vh] overflow-y-auto mx-4 md:mx-0">
+            
+            <button id="close-modal" class="absolute top-4 right-4 text-gray-400 hover:text-gray-700 transition p-2">
+                <i data-lucide="x" class="w-6 h-6"></i>
+            </button>
+
+            <h3 class="text-xl md:text-2xl font-black text-gray-900 mb-2">Order Form</h3>
+            <p class="text-xs md:text-sm text-gray-500 mb-6">Fill in your order details or buy via E-Commerce.</p>
+
+            <form class="space-y-4">
+                <div class="bg-orange-50 p-3 rounded-lg border border-orange-100 mb-4">
+                    <span class="text-xs font-bold text-orange-500 uppercase tracking-wide">You are ordering:</span>
+                    <div id="selected-item-name" class="font-bold text-gray-800 text-base md:text-lg">Selected Menu</div>
+                </div>
+
+                <div>
+                    <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">Email</label>
+                    <input type="email" placeholder="example@email.com" class="w-full px-4 py-3 text-sm rounded-xl border border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">Recipient Name</label>
+                    <input type="text" placeholder="Full Name" class="w-full px-4 py-3 text-sm rounded-xl border border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition">
+                </div>
+
+                <div>
+                    <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">Shipping Address</label>
+                    <textarea rows="2" placeholder="Street, House No., District..." class="w-full px-4 py-3 text-sm rounded-xl border border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs md:text-sm font-medium text-gray-700 mb-1">Payment Method</label>
+                    <select class="w-full px-4 py-3 text-sm rounded-xl border border-gray-300 focus:border-orange-500 focus:ring-2 focus:ring-orange-200 outline-none transition bg-white">
+                        <option>QRIS</option>
+                        <option>Bank Transfer (BCA)</option>
+                        <option>E-Wallet (GoPay/OVO/Dana)</option>
+                        <option>Cash on Delivery</option>
+                    </select>
+                </div>
+
+                <button type="submit" class="w-full bg-orange-500 hover:bg-orange-600 text-white font-bold py-3.5 rounded-xl shadow-lg transition transform hover:-translate-y-1 text-sm md:text-base">
+                    Send Order
+                </button>
+            </form>
+
+            <div class="flex items-center gap-4 my-6">
+                <div class="h-px bg-gray-200 flex-1"></div>
+                <span class="text-[10px] md:text-xs text-gray-400 font-bold uppercase">Or Buy At</span>
+                <div class="h-px bg-gray-200 flex-1"></div>
+            </div>
+
+            <!-- Shopee Button -->
+            <a href="https://shopee.co.id/search_user?keyword=sipinfreshdrinks.id" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between bg-[#EE4D2D] hover:bg-[#d03e1f] text-white p-3 md:p-4 rounded-xl shadow-md transition transform hover:-translate-y-1">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-lg">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 md:w-6 md:h-6">
+                            <path d="M18.8 6.6c-1-.9-2.3-1.4-3.7-1.4h-.2C14.7 2.3 12.3.4 9.5.4c-3.1 0-5.6 2.5-5.6 5.6v.6H3c-.6 0-1 .4-1 1v12c0 2.2 1.8 4 4 4h12c2.2 0 4-1.8 4-4V7.6c0-.6-.4-1-1-1zm-10.8 7c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zm7 0c-.6 0-1-.4-1-1s.4-1 1-1 1 .4 1 1-.4 1-1 1zM9.5 2.4c1.9 0 3.5 1.5 3.6 3.4H5.9c.1-1.9 1.7-3.4 3.6-3.4z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-[10px] md:text-xs text-orange-100 opacity-90">Official Store</div>
+                        <div class="font-bold text-sm md:text-lg leading-tight">Sipin Fresh Drinks</div>
+                    </div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 md:w-5 md:h-5 opacity-70 group-hover:opacity-100 transition"></i>
+            </a>
+
+            <!-- Tokopedia Button -->
+            <a href="https://www.tokopedia.com/search?st=shop&q=sipinfreshdrinks" target="_blank" rel="noopener noreferrer" class="group flex items-center justify-between bg-[#00AA5B] hover:bg-[#00924e] text-white p-3 md:p-4 rounded-xl shadow-md transition transform hover:-translate-y-1 mt-3">
+                <div class="flex items-center gap-3">
+                    <div class="bg-white/20 p-2 rounded-lg">
+                        <svg viewBox="0 0 24 24" fill="currentColor" class="w-5 h-5 md:w-6 md:h-6">
+                            <path d="M19 6h-2c0-2.8-2.2-5-5-5S7 3.2 7 6H5c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-7-3c1.7 0 3 1.3 3 3H9c0-1.7 1.3-3 3-3zm7 17H5V8h14v12zm-7-8c-1.7 0-3-1.3-3-3H9c0 1.7 1.3 3 3 3s3-1.3 3-3h-3c0 1.7-1.3 3-3 3z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-[10px] md:text-xs text-green-100 opacity-90">Official Store</div>
+                        <div class="font-bold text-sm md:text-lg leading-tight">Sipin Fresh Drinks</div>
+                    </div>
+                </div>
+                <i data-lucide="external-link" class="w-4 h-4 md:w-5 md:h-5 opacity-70 group-hover:opacity-100 transition"></i>
+            </a>
+
+        </div>
+    </div>
+
+    <!-- ---------------- JAVASCRIPT (INTERACTIVITY) ---------------- -->
+    <script>
+        // 1. Initialize Lucide Icons
+        lucide.createIcons();
+
+        // 2. Logic Toggle Menu Mobile
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+        const navbar = document.getElementById('navbar');
+        let isMenuOpen = false;
+
+        menuBtn.addEventListener('click', () => {
+            isMenuOpen = !isMenuOpen;
+            if (isMenuOpen) {
+                mobileMenu.classList.remove('translate-x-full');
+                // Force white background when menu is open so text is readable
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-transparent');
+            } else {
+                mobileMenu.classList.add('translate-x-full');
+                // Return to transparent if at top
+                if (window.scrollY <= 50) {
+                    navbar.classList.remove('bg-white', 'shadow-md');
+                    navbar.classList.add('bg-transparent');
+                }
+            }
+        });
+
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                isMenuOpen = false;
+                mobileMenu.classList.add('translate-x-full');
+                if (window.scrollY <= 50) {
+                    navbar.classList.remove('bg-white', 'shadow-md');
+                    navbar.classList.add('bg-transparent');
+                }
+            });
+        });
+
+        // 3. Logic Scroll Navbar
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 50 || isMenuOpen) {
+                navbar.classList.add('bg-white', 'shadow-md');
+                navbar.classList.remove('bg-transparent', 'py-5');
+                navbar.classList.add('py-3');
+            } else {
+                navbar.classList.remove('bg-white', 'shadow-md', 'py-3');
+                navbar.classList.add('bg-transparent', 'py-5');
+            }
+        });
+
+        // 4. Logic Scroll Animation (Reveal)
+        function reveal() {
+            var reveals = document.querySelectorAll(".reveal");
+            for (var i = 0; i < reveals.length; i++) {
+                var windowHeight = window.innerHeight;
+                var elementTop = reveals[i].getBoundingClientRect().top;
+                var elementVisible = 50; // Trigger faster on mobile
+                if (elementTop < windowHeight - elementVisible) {
+                    reveals[i].classList.add("active");
+                }
+            }
+        }
+        window.addEventListener("scroll", reveal);
+        reveal();
+
+        // 5. MODAL LOGIC
+        const orderBtns = document.querySelectorAll('.btn-order');
+        const modal = document.getElementById('order-modal');
+        const modalContent = document.getElementById('modal-content');
+        const closeModalBtn = document.getElementById('close-modal');
+        const selectedItemText = document.getElementById('selected-item-name');
+
+        const openModal = (itemName) => {
+            selectedItemText.innerText = itemName;
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.remove('opacity-0');
+                modalContent.classList.remove('scale-95');
+                modalContent.classList.add('scale-100');
+            }, 10);
+        };
+
+        const closeModal = () => {
+            modal.classList.add('opacity-0');
+            modalContent.classList.remove('scale-100');
+            modalContent.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 300);
+        };
+
+        orderBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const itemName = btn.getAttribute('data-item');
+                openModal(itemName);
+            });
+        });
+
+        closeModalBtn.addEventListener('click', closeModal);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeModal();
+            }
+        });
+
+    </script>
+</body>
+</html>
